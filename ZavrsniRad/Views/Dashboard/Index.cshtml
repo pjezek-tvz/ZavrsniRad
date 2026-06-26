@@ -1,0 +1,169 @@
+﻿@model ZavrsniRad.ViewModels.DashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Nadzorna ploča";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+    @@media print {
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            background-color: #fff !important;
+            -webkit-print-color-adjust: exact; 
+        }
+
+        .card {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+            margin-bottom: 20px !important;
+            border: 1px solid #dee2e6 !important;
+            box-shadow: none !important; 
+        }
+
+        canvas {
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
+
+        .print-nova-stranica {
+            page-break-before: always !important;
+            break-before: page !important;
+            margin-top: 20px !important;
+        }
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+    <h2><i class="text-primary"></i> Nadzorna ploča</h2>
+
+    <button onclick="isprintajIzvjestaj()" class="btn btn-outline-primary fw-bold shadow-sm d-print-none">
+        <i class="bi bi-printer-fill me-1"></i> Ispiši
+    </button>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-5 mb-3 mb-md-0">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                <h6 class="fw-bold text-muted text-uppercase mb-0">Udio Zaliha Po Kategorijama</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center">
+                <canvas id="kategorijeChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                <h6 class="fw-bold text-muted text-uppercase mb-0">Broj Transakcija (Zadnjih 7 dana)</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="transakcijeDaniChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                <h6 class="fw-bold text-muted text-uppercase mb-0">Top 5 Najaktivnijih Artikla</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="topArtikliChart" style="max-height: 250px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const labeleKategorije = @Html.Raw(JsonSerializer.Serialize(Model.ZaliheKategorijeLabele));
+        const vrijednostiKategorije = @Html.Raw(JsonSerializer.Serialize(Model.ZaliheKategorijeVrijednosti));
+
+        const labeleDani = @Html.Raw(JsonSerializer.Serialize(Model.TransakcijeDaniLabele));
+        const vrijednostiDani = @Html.Raw(JsonSerializer.Serialize(Model.TransakcijeDaniVrijednosti));
+
+        const labeleTopArtikli = @Html.Raw(JsonSerializer.Serialize(Model.TopArtikliLabele));
+        const vrijednostiTopArtikli = @Html.Raw(JsonSerializer.Serialize(Model.TopArtikliVrijednosti));
+
+        const paletaBoja = [
+            'rgba(54, 162, 235, 0.7)',
+            'rgba(255, 99, 132, 0.7)',
+            'rgba(255, 206, 86, 0.7)',
+            'rgba(75, 192, 192, 0.7)',
+            'rgba(153, 102, 255, 0.7)'
+        ];
+        const paletaObruba = paletaBoja.map(boja => boja.replace('0.7', '1'));
+
+        new Chart(document.getElementById('kategorijeChart'), {
+            type: 'doughnut',
+            data: {
+                labels: labeleKategorije,
+                datasets: [{
+                    data: vrijednostiKategorije,
+                    backgroundColor: paletaBoja,
+                    borderColor: paletaObruba,
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        new Chart(document.getElementById('transakcijeDaniChart'), {
+            type: 'bar',
+            data: {
+                labels: labeleDani,
+                datasets: [{
+                    label: 'Broj odrađenih transakcija',
+                    data: vrijednostiDani,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+        new Chart(document.getElementById('topArtikliChart'), {
+            type: 'bar',
+            data: {
+                labels: labeleTopArtikli,
+                datasets: [{
+                    label: 'Ukupno odrađeno transakcija',
+                    data: vrijednostiTopArtikli,
+                    backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true, maintainAspectRatio: false,
+                scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+    });
+
+    function isprintajIzvjestaj() {
+        window.print();
+    }
+</script>

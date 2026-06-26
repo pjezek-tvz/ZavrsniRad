@@ -1,0 +1,154 @@
+﻿@model ArtiklPopisViewModel
+
+@{
+    ViewData["Title"] = "Popis artikala";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2> @Model.NaslovStranice</h2>
+    <div class="d-flex align-items-center gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-success btn-sm rounded-2 shadow-sm fw-bold px-3 py-2">
+                <i class="bi bi-plus-circle"></i> DODAJ ARTIKL
+            </a>
+        }
+        <span class="badge bg-primary fs-6 py-2 px-3">Ukupno stavki: @Model.UkupnoArtikala</span>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body p-3 bg-white rounded-3">
+        <form asp-action="Popis" method="get" class="row g-2 align-items-end">
+
+            <input type="hidden" name="odabranaKategorija" value="@ViewBag.TrenutniFilter" />
+
+            <div class="@(User.IsInRole("Admin") ? "col-md-5" : "col-md-9")">
+                <label class="form-label small fw-semibold text-muted mb-1">Pretraži po nazivu artikla:</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="traziPojam" value="@ViewBag.TraziPojam" class="form-control bg-light border-start-0" placeholder="Npr. Pelinkovac, Coca Cola..." />
+                </div>
+            </div>
+
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold text-muted mb-1">Filtriraj po ID poslovnice:</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-shop text-muted"></i></span>
+                        <input type="number" name="poslovnicaId" value="@ViewBag.PoslovnicaId" class="form-control bg-light border-start-0" placeholder="Sve poslovnice (prazno)" />
+                    </div>
+                </div>
+            }
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">
+                    <i class="bi bi-funnel"></i> Primijeni
+                </button>
+                <a asp-action="Popis" class="btn btn-outline-secondary w-50" title="Očisti filtre">
+                    <i class="bi bi-x-circle"></i> Očisti
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4 border-0 bg-light">
+    <div class="card-body p-3">
+        <span class="d-block fw-semibold text-muted mb-2 small text-uppercase tracking-wider">
+            <i class="bi bi-funnel-fill text-dark"></i> Filtriraj po kategoriji:
+        </span>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter kategorija">
+
+            <a asp-action="Popis"
+               class="btn btn-sm rounded-2 @(string.IsNullOrEmpty(ViewBag.TrenutniFilter) ? "btn-dark" : "btn-outline-dark") fw-bold px-3 py-2 shadow-sm">
+                SVI PROIZVODI
+            </a>
+
+            <a asp-action="Popis" asp-route-odabranaKategorija="Pice"
+               class="btn btn-sm rounded-2 @(ViewBag.TrenutniFilter == "Pice" ? "btn-dark" : "btn-outline-dark") fw-bold px-3 py-2 shadow-sm">
+                Piće
+            </a>
+
+            <a asp-action="Popis" asp-route-odabranaKategorija="VIP"
+               class="btn btn-sm rounded-2 @(ViewBag.TrenutniFilter == "VIP" ? "btn-dark" : "btn-outline-dark") fw-bold px-3 py-2 shadow-sm">
+                Voće & Povrće
+            </a>
+
+            <a asp-action="Popis" asp-route-odabranaKategorija="Tehnika"
+               class="btn btn-sm rounded-2 @(ViewBag.TrenutniFilter == "Tehnika" ? "btn-dark" : "btn-outline-dark") fw-bold px-3 py-2 shadow-sm">
+                Bijela tehnika / IT
+            </a>
+
+            <a asp-action="Popis" asp-route-odabranaKategorija="Grickalice"
+               class="btn btn-sm rounded-2 @(ViewBag.TrenutniFilter == "Grickalice" ? "btn-dark" : "btn-outline-dark") fw-bold px-3 py-2 shadow-sm">
+                Grickalice
+            </a>
+
+            <a asp-action="Popis" asp-route-odabranaKategorija="MlijecniProizvodi"
+               class="btn btn-sm rounded-2 @(ViewBag.TrenutniFilter == "MlijecniProizvodi" ? "btn-dark" : "btn-outline-dark") fw-bold px-3 py-2 shadow-sm">
+                Mliječni proizvodi
+            </a>
+
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Naziv Artikla</th>
+                    <th class="text-center">Jedinica</th>
+                    <th class="text-center">Poslovnica</th>
+                    <th class="text-end">Trenutno Stanje</th>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <th class="text-center" style="width: 150px;">Akcije</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var artikl in Model.Artikli)
+                {
+                    <tr>
+                        <td class="fw-bold">@artikl.Naziv</td>
+                        <td class="text-center">
+                            <span class="badge @(artikl.MjernaJedinica == TipMjerneJedinice.kg
+                            ? "bg-info" : (artikl.MjernaJedinica == TipMjerneJedinice.l 
+                            ? "bg-warning text-dark" : "bg-secondary"))">
+                                @artikl.MjernaJedinica
+                            </span>
+                        </td>
+
+                        <td class="text-center text-muted font-monospace fw-semibold">
+                            #@artikl.IdentifikatorPoslovnice
+                        </td>
+
+                        <td class="text-end font-monospace">@artikl.TrenutnoStanje.ToString("N2")</td>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <td class="text-center">
+                                <a asp-action="Edit" asp-route-id="@artikl.Id" class="btn btn-sm btn-outline-primary py-1 px-2 me-1" title="Uredi">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@artikl.Id" class="btn btn-sm btn-outline-danger py-1 px-2" title="Obriši">
+                                    <i class="bi bi-trash-fill"></i>
+                                </a>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="alert alert-info border-0 shadow-sm d-flex align-items-center">
+    <i class="bi bi-info-circle-fill fs-5 me-2"></i>
+    <span>Ukupno artikala u trenutnom prikazu: <strong>@Model.UkupnoArtikala</strong></span>
+</div>

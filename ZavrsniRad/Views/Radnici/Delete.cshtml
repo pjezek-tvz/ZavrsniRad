@@ -1,0 +1,45 @@
+﻿@model ZavrsniRad.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Obriši radnika";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card shadow border-0 rounded-3">
+            <div class="card-header bg-danger text-white p-3 d-flex align-items-center">
+                <h4 class="mb-0 m-1"><i class="bi bi-person-x-fill me-2"></i> Uklanjanje radnika</h4>
+            </div>
+
+            <div class="card-body p-4 text-center">
+                <h5 class="text-dark mb-4">Jeste li sigurni da želite trajno obrisati korisnika iz sustava?</h5>
+
+                <div class="bg-light p-3 rounded-2 text-start mb-4 border border-1">
+                    <div class="mb-2 border-bottom pb-2">
+                        <small class="text-muted d-block text-uppercase small">Email korisnika</small>
+                        <span class="text-danger fw-bold fs-5">@Model.Email</span>
+                    </div>
+                    <div class="pt-2">
+                        <small class="text-muted d-block text-uppercase small">Dohvaćena poslovnica</small>
+                        <span class="badge bg-secondary fs-6 mt-1">
+                            @(string.IsNullOrEmpty(Model.IdentifikatorPoslovnice) ? "Nema poslovnice" : "#" + Model.IdentifikatorPoslovnice)
+                        </span>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="d-flex justify-content-between align-items-center pt-2">
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-2 px-3 fw-medium">
+                            <i class="bi bi-arrow-left"></i> Odustani
+                        </a>
+                        <button type="submit" class="btn btn-danger rounded-2 px-4 fw-bold shadow-sm">
+                            <i class="bi bi-trash3-fill"></i> OBRIŠI RADNIKA
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

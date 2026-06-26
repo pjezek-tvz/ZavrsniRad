@@ -1,0 +1,42 @@
+﻿html {
+  font-size: 14px;
+}
+
+/* Custom stilovi za inventuru */
+body {
+    background-color: #f8f9fa; /* Lagana siva pozadina za bolji kontrast */
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-3px); /* Efekt hover kad se mišem prođe preko artikla */
+}
+
+/* Stil za inpute da izgledaju više 'digitalno' */
+input[type="number"] {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: bold;
+    color: #198754; /* Tamno zelena boja za brojke */
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}

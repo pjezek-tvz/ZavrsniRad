@@ -1,0 +1,68 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Prijava u sustav";
+}
+
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+
+        <div class="card shadow border-0 rounded-3">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="text-center mb-4">
+                    <div class="display-5 text-dark mb-2">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <h4 class="fw-bold text-uppercase tracking-wide mb-1">Prijava</h4>
+                    <p class="text-muted small">Autorizirani pristup bazi podataka</p>
+                </div>
+
+                <hr class="text-muted mb-4" />
+
+                <form id="account" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Input.Email" class="form-control border-2" autocomplete="username" aria-required="true" placeholder="ime@tvrtka.hr" />
+                        <label asp-for="Input.Email" class="form-label text-muted">Korisnički Email</label>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Input.Password" class="form-control border-2" autocomplete="current-password" aria-required="true" placeholder="Lozinka" />
+                        <label asp-for="Input.Password" class="form-label text-muted">Lozinka</label>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4 text-start">
+                        <input class="form-check-input" asp-for="Input.RememberMe" />
+                        <label class="form-check-label small text-muted" asp-for="Input.RememberMe">
+                            Ostani prijavljen na ovom uređaju
+                        </label>
+                    </div>
+
+                    <button id="login-submit" type="submit" class="w-100 btn btn-dark btn-lg fw-bold py-2 shadow-sm mb-3">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Prijavi se
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-2 border-top">
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                        Nemate korisnički račun ili ste zaboravili lozinku?
+                        <span class="d-block mt-1 fw-semibold text-dark">Javite se administratoru sustava.</span>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

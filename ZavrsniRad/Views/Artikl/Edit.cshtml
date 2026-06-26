@@ -1,0 +1,76 @@
+﻿@model ZavrsniRad.Models.Artikl
+
+@{
+    ViewData["Title"] = "Uredi artikl";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow border-0 rounded-3">
+            <div class="card-header bg-primary text-white p-3 d-flex align-items-center">
+                <h4 class="mb-0 m-1"> Uređivanje artikla: @Model.Naziv</h4>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Naziv" class="form-label fw-semibold text-secondary">Naziv artikla</label>
+                        <input asp-for="Naziv" class="form-control form-control-lg bg-light border-0 shadow-sm" />
+                        <span asp-validation-for="Naziv" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Kategorija" class="form-label fw-semibold text-secondary">Kategorija</label>
+                            <select asp-for="Kategorija" class="form-select bg-light border-0 shadow-sm py-2"
+                                    asp-items="Html.GetEnumSelectList<KategorijaArtikla>()">
+                            </select>
+                            <span asp-validation-for="Kategorija" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="MjernaJedinica" class="form-label fw-semibold text-secondary">Mjerna jedinica</label>
+                            <select asp-for="MjernaJedinica" class="form-select bg-light border-0 shadow-sm py-2"
+                                    asp-items="Html.GetEnumSelectList<TipMjerneJedinice>()">
+                            </select>
+                            <span asp-validation-for="MjernaJedinica" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TrenutnoStanje" class="form-label fw-semibold text-secondary">Trenutno stanje na skladištu</label>
+                            <input asp-for="TrenutnoStanje" type="number" step="0.01" class="form-control bg-light border-0 shadow-sm py-2" />
+                            <span asp-validation-for="TrenutnoStanje" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="IdentifikatorPoslovnice" class="form-label fw-semibold text-secondary">ID Poslovnice</label>
+                            <input asp-for="IdentifikatorPoslovnice" type="number" class="form-control bg-light border-0 shadow-sm py-2" />
+                            <span asp-validation-for="IdentifikatorPoslovnice" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4 pt-2">
+                        <a asp-action="Popis" class="btn btn-outline-secondary rounded-2 px-3 fw-medium">
+                            <i class="bi bi-arrow-left"></i> Natrag
+                        </a>
+                        <button type="submit" class="btn btn-primary rounded-2 px-4 fw-bold shadow-sm">
+                            Spremi promjene
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

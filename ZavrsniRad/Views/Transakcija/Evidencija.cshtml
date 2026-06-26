@@ -1,0 +1,114 @@
+﻿@model ZavrsniRad.ViewModels.NovaTransakcijaViewModel
+@using ZavrsniRad.Models.Enums
+
+@{
+    ViewData["Title"] = "Evidencija Prometa";
+}
+
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    <div id="uspjehToast" class="toast align-items-center text-white bg-success border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fs-6 fw-semibold py-3">
+                <i class="bi bi-check-circle-fill me-2"></i> @ViewBag.PorukaOUspjehu
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Zatvori"></button>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-dark text-white text-center py-3">
+                <h5 class="mb-0 fw-bold text-uppercase tracking-wide">Evidencija Ulaza / Izlaza robe</h5>
+            </div>
+            <div class="card-body p-4">
+
+                <form asp-action="Evidencija" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ArtiklId" class="form-label fw-semibold text-muted">Odaberite artikl</label>
+                        <select asp-for="ArtiklId" id="artiklSelect" class="form-select form-select-lg border-2" asp-items="ViewBag.Artikli">
+                            <option value="">-- Odaberite artikl s popisa --</option>
+                        </select>
+                        <span asp-validation-for="ArtiklId" class="text-danger small"></span>
+
+                        <div id="stanjePrikaz" class="mt-2 alert alert-info py-2 px-3 small d-none border-0 shadow-sm">
+                            <i class="bi bi-info-circle-fill me-2"></i> Trenutno na skladištu: <strong id="stanjeKolicina">0</strong> kom.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Tip" class="form-label fw-semibold text-muted d-block">Vrsta prometa</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" asp-for="Tip" value="@TipTransakcije.Ulaz" id="tipUlaz" checked>
+                            <label class="btn btn-outline-success py-2 fw-bold" for="tipUlaz">ULAZ</label>
+
+                            <input type="radio" class="btn-check" asp-for="Tip" value="@TipTransakcije.Izlaz" id="tipIzlaz">
+                            <label class="btn btn-outline-danger py-2 fw-bold" for="tipIzlaz">IZLAZ</label>
+                        </div>
+                        <span asp-validation-for="Tip" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Kolicina" class="form-label fw-semibold text-muted">Količina</label>
+                        <input asp-for="Kolicina" type="number" step="0.01" class="form-control form-control-lg border-2" placeholder="0.00" />
+                        <span asp-validation-for="Kolicina" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Napomena" class="form-label fw-semibold text-muted">Interna napomena (opcionalno)</label>
+                        <textarea asp-for="Napomena" class="form-control border-2" rows="2" placeholder="Npr. Račun br. 102..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-lg w-100 fw-bold shadow-sm py-2 mb-2">
+                        Spremi transakciju
+                    </button>
+
+                    <div class="text-center mt-3">
+                        <a asp-controller="Artikl" asp-action="Popis" class="btn btn-outline-secondary w-100 fw-bold py-2">
+                            Provjeri stanje artikala
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById("artiklSelect").addEventListener("change", function () {
+            const artiklId = this.value;
+            const prikazDiv = document.getElementById("stanjePrikaz");
+            const kolicinaStrong = document.getElementById("stanjeKolicina");
+
+            if (!artiklId) {
+                prikazDiv.classList.add("d-none");
+                return;
+            }
+
+            fetch(`/Transakcija/DohvatiStanje?artiklId=${artiklId}`)
+                .then(response => response.json())
+                .then(data => {
+                    kolicinaStrong.innerText = data.stanje;
+                    prikazDiv.classList.remove("d-none");
+                })
+                .catch(error => console.error("Error:", error));
+        });
+
+        @if (ViewBag.PorukaOUspjehu != null)
+        {
+                <text>
+                const toastElement = document.getElementById('uspjehToast');
+                const prikaziToast = new bootstrap.Toast(toastElement, { delay: 5000 });
+                prikaziToast.show();
+                </text>
+        }
+    </script>
+}
